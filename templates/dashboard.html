@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Signal Bot Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 8px; border-bottom: 1px solid #ddd;}
+    th { text-align: left; background: #f4f4f4; }
+    .buy { color: green; font-weight: bold; }
+    .sell { color: red; font-weight: bold; }
+    .hold { color: gray; }
+    .stat { display:inline-block; margin-right: 16px; }
+  </style>
+</head>
+<body>
+  <h1>TradingView Signal Bot — Dashboard</h1>
+  <div>
+    <span class="stat">Total signals: {{stats.total_signals}}</span>
+    <span class="stat">Computed outcomes: {{stats.computed_outcomes}}</span>
+  </div>
+  <h2>Latest signals</h2>
+  <table>
+    <tr><th>ID</th><th>Ticker</th><th>Raw</th><th>Price</th><th>Time</th><th>Final</th></tr>
+    {% for s in signals %}
+      <tr>
+        <td>{{s.id}}</td>
+        <td>{{s.ticker}}</td>
+        <td class="{% if s.raw_signal=='BUY' %}buy{% elif s.raw_signal=='SELL'%}sell{% else %}hold{% endif %}">{{s.raw_signal}}</td>
+        <td>{{'%.4f'|format(s.price)}}</td>
+        <td>{{s.time}}</td>
+        <td>
+          <a href="/signal">View AI result</a>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h3>How to use</h3>
+  <ol>
+    <li>Create a TradingView alert with webhook to <code>/webhook</code></li>
+    <li>Set alert JSON to include <code>ticker, signal, price, time</code></li>
+    <li>Visit <code>/signal</code> to get AI-processed signal</li>
+    <li>Retrain adaptive model (manual): POST <code>/retrain?token=changeme</code></li>
+  </ol>
+</body>
+</html>
